@@ -1,0 +1,34 @@
+name: Publish naiwa deck subpage
+
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-naiwa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch deck files
+        run: |
+          mkdir -p naiwa-deck/assets
+          curl -fsSL -o naiwa-deck/index.html "https://aka.doubaocdn.com/s/Qyqqc8e8dR"
+          curl -fsSL -o naiwa-deck/assets/bg_cover.png "https://aka.doubaocdn.com/s/l7k8t3rJWa"
+          curl -fsSL -o naiwa-deck/assets/bg_cream.png "https://aka.doubaocdn.com/s/HRSZHNqGqr"
+          curl -fsSL -o naiwa-deck/assets/bg_closing.png "https://aka.doubaocdn.com/s/c39SmCPGMf"
+          curl -fsSL -o naiwa-deck/assets/naiwa_hero_cut.png "https://aka.doubaocdn.com/s/A7qcC5Tk8r"
+          curl -fsSL -o naiwa-deck/assets/naiwa_sleepy_cut.png "https://aka.doubaocdn.com/s/jhVstQtQA5"
+          curl -fsSL -o naiwa-deck/assets/naiwa_yawn_cut.png "https://aka.doubaocdn.com/s/m6E9IQwcYC"
+          printf '' > naiwa-deck/.nojekyll
+      - name: Commit subpage
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add naiwa-deck
+          git diff --cached --quiet || git commit -m "Publish naiwa deck subpage"
+          git push
